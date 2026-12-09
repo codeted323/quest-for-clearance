@@ -1,25 +1,60 @@
-from PIL import Image
+"""Turn raw Gemini art into game assets.
+
+Backgrounds: 4:3 images -> 320x240, 256 colours, Gemini sparkle painted out.
+Sprites: magenta (#FF00FF) background keyed out, trimmed, scaled (nearest neighbour)
+to a target height in game pixels, optionally mirrored to face left.
+
+Usage: python3 tools/prep.py SRC_DIR  (SRC_DIR holds the raw images named as below)
+"""
+import sys
+from PIL import Image, ImageOps
 import numpy as np
-U='/mnt/user-data/uploads/'
-BG={'shop':'3ecd0636','helpdesk':'b71da20d','title':'4a7ba040','pits':'9f2023a6','room':'66b0c5b3','hall':'336517bb','dungeon':'5490cc5b'}
-SP={'hero':('a1551eac',136),'torque':('56e421db',158),'observa':('0224fddb',128),'interrupta':('6319058c',150),
-    'gifts':('18d11cb8',152),'braxton':('9c4dbdc1',146),'kevin':('2c2deb6b',136),'madison':('40041d14',130),
-    'jordan':('ff8d6832',134),'boss':('0b011e4c',150),'chad':('cdd342a2',150)}
-for k,f in BG.items():
-    im=Image.open(U+f+'-image.png').convert('RGB')
-    print(k,im.size)
-    im=im.resize((320,240),Image.LANCZOS)
-    im.paste(im.crop((276,212,296,236)),(298,212))
-    im.quantize(256,dither=Image.NONE).save(f'assets/bg_{k}.png',optimize=True)
-for k,(f,th) in SP.items():
-    h=np.asarray(Image.open(U+f+'-image.png').convert('RGB')).astype(int)
-    r,g,b=h[...,0],h[...,1],h[...,2]
-    mag=((r>140)&(b>140)&(g<120))|((r-g>60)&(b-g>60)&(abs(r-b)<70))
-    H,W=mag.shape; mag[int(H*.9):,int(W*.85):]=True
-    ys,xs=np.where(~mag)
-    rgba=np.dstack([h,(~mag)*255]).astype(np.uint8)[ys.min():ys.max()+1,xs.min():xs.max()+1]
-    sp=Image.fromarray(rgba,'RGBA'); tw=round(sp.width*th/sp.height)
-    sp=sp.resize((tw,th),Image.NEAREST)
-    a=np.asarray(sp).copy(); rr,gg,bb=a[...,0].astype(int),a[...,1].astype(int),a[...,2].astype(int)
-    fr=(rr-gg>60)&(bb-gg>60)&(abs(rr-bb)<70); a[fr,3]=0
-    Image.fromarray(a).save(f'assets/{k}.png',optimize=True); print(k,tw,th)
+
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'raw'
+OUT = 'assets'
+
+BG = {'shop': 'bg_shop', 'title': 'bg_title', 'dungeon': 'bg_dungeon', 'pits': 'bg_pits',
+      'hall': 'bg_hall', 'room': 'bg_room', 'helpdesk': 'bg_helpdesk'}
+# name: (target height in game px, mirror so the character faces left)
+SPRITES = {'torque': (158, 0), 'observa': (128, 0), 'interrupta': (150, 0), 'gifts': (152, 0),
+           'braxton': (146, 1), 'kevin': (136, 1), 'madison': (130, 0), 'jordan': (134, 0),
+           'chad': (150, 0)}
+# all rookie poses share one scale (set by the neutral pose) so he stays the same size
+HERO = ['neutral', 'thinking', 'shocked', 'phone', 'heroic', 'itemget', 'caring']
+HERO_H = 136
+
+
+def key(path):
+    h = np.asarray(Image.open(path).convert('RGB')).astype(int)
+    r, g, b = h[..., 0], h[..., 1], h[..., 2]
+    mag = ((r > 140) & (b > 140) & (g < 120)) | ((r - g > 60) & (b - g > 60) & (abs(r - b) < 70))
+    H, W = mag.shape
+    mag[int(H * .9):, int(W * .85):] = True  # Gemini sparkle watermark corner
+    ys, xs = np.where(~mag)
+    rgba = np.dstack([h, (~mag) * 255]).astype(np.uint8)[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    return Image.fromarray(rgba, 'RGBA')
+
+
+def scale(sp, k, mirror=0):
+    sp = sp.resize((max(1, round(sp.width * k)), max(1, round(sp.height * k))), Image.NEAREST)
+    a = np.asarray(sp).copy()
+    rr, gg, bb = [a[..., i].astype(int) for i in range(3)]
+    a[(rr - gg > 60) & (bb - gg > 60) & (abs(rr - bb) < 70), 3] = 0
+    sp = Image.fromarray(a)
+    return ImageOps.mirror(sp) if mirror else sp
+
+
+for src, out in BG.items():
+    im = Image.open(f'{SRC}/bg_{src}.png').convert('RGB').resize((320, 240), Image.NEAREST)
+    im.paste(im.crop((276, 212, 296, 236)), (298, 212))
+    im.quantize(256, dither=Image.NONE).save(f'{OUT}/{out}.png', optimize=True)
+
+for n, (th, mir) in SPRITES.items():
+    sp = key(f'{SRC}/{n}.png')
+    scale(sp, th / sp.height, mir).save(f'{OUT}/{n}.png', optimize=True)
+
+base = key(f'{SRC}/hero_neutral.png')
+k = HERO_H / base.height
+for p in HERO:
+    scale(key(f'{SRC}/hero_{p}.png'), k).save(f'{OUT}/hero_{p}.png', optimize=True)
+print('done')

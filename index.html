@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quest for Clearance</title>
-<meta name="claude:search" content="A cheesy 1990s VGA point-and-click style adventure game that teaches high school FIRST Robotics students the FIRST Youth Protection Program rules. Players pick dialogue choices across five chapters in a robotics shop, a direct-message dungeon, competition pits, a team hotel and a final boss fight, earning points and saving progress. Pixel-art scenes with floating character dialogue inside a beige retro computer monitor, like Monkey Island or Quest for Glory.">
+<meta name="claude:search" content="A cheesy 1990s Sierra-style adventure game that teaches high school FIRST Robotics students the FIRST Youth Protection Program rules. Players pick dialogue choices across five chapters in a robotics shop, a direct-message dungeon, competition pits, a team hotel and a final boss fight, earning points and saving progress. Pixel art in EGA colors inside a beige retro computer monitor, like Quest for Glory or King's Quest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* VOICE: gloriously cheesy 1991 VGA adventure, earnest lessons underneath
+/* VOICE: gloriously cheesy 1991 Sierra adventure, earnest lessons underneath
    IDEA: a beige 486 PC running a floppy-disk quest game about Youth Protection
-   PICTURE: hand-painted pixel scenes with sprite characters; the game itself is the picture
-   COLOUR and TYPE: VGA scenes, LucasArts floating speech, Press Start 2P + VT323
-   LAYOUT: modest title, monitor housing with menu bar, 4:3 scene, dialogue panel */
+   PICTURE: EGA pixel scenes with sprite characters; the game itself is the picture
+   COLOUR and TYPE: EGA 16-colour palette, Sierra white text window, Press Start 2P + VT323
+   LAYOUT: modest title, monitor housing with menu bar, scene, text window, choices */
 :root{color-scheme:light dark;--bg:light-dark(#cfc7b0,#13122a);--ink:light-dark(#1d1b16,#e9e4d6);--muted:light-dark(#5a5546,#a9a3c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -22,12 +22,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 </head>
 <body>
 <style>
-.wrap{max-width:860px;margin:0 auto;padding:clamp(10px,3vw,32px)}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(12px,3vw,32px)}
 .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .head h1{font:clamp(14px,2.6vw,20px)/1.3 'Press Start 2P',monospace;margin:0}
 .head p{margin:0;color:var(--muted);font-size:14px}
-.monitor{background:linear-gradient(160deg,#e7dfc7,#c6bc9f);border-radius:20px;padding:clamp(6px,2.2vw,24px) clamp(6px,2.2vw,24px) 12px;box-shadow:0 2px 0 #fff8 inset,0 -3px 0 #0002 inset,0 18px 40px #0005}
-.screen{background:#000;border:clamp(3px,.8vw,8px) solid #2d2b25;border-radius:12px;overflow:hidden}
+.monitor{background:linear-gradient(160deg,#e7dfc7,#c6bc9f);border-radius:20px;padding:clamp(8px,2.2vw,24px) clamp(8px,2.2vw,24px) 12px;box-shadow:0 2px 0 #fff8 inset,0 -3px 0 #0002 inset,0 18px 40px #0005}
+.screen{background:#000;border:clamp(3px,.8vw,8px) solid #2d2b25;border-radius:12px;overflow:hidden;position:relative}
 .badge{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 0;font:9px 'Press Start 2P',monospace;color:#6d6550}
 .led{width:10px;height:10px;border-radius:50%;background:#3dff6a;box-shadow:0 0 8px #3dff6a;display:inline-block;margin-left:8px;vertical-align:middle}
 @media(max-width:600px){.monitor{border-radius:12px}.badge{font-size:7px}}
@@ -42,55 +42,37 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 .menubar button:hover,.menubar button:focus-visible{background:#000;color:#fff;outline:none}
 .score{margin-left:auto;padding:0 10px;white-space:nowrap}
 @media(max-width:520px){.menubar{font-size:8px}.menubar button{padding:0 7px}.score{flex-basis:100%;text-align:right;padding:2px 8px 6px;margin:0}}
-.stage{position:relative;aspect-ratio:4/3;background:#000;container-type:inline-size;overflow:hidden}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.say{position:absolute;left:0;right:0;top:0;padding:2.5cqw 4cqw 9cqw;text-align:center;font:clamp(14px,4.3cqw,26px)/1.05 'VT323',monospace;white-space:pre-wrap;pointer-events:none;
- background:linear-gradient(#000a,#0006 60%,#0000);text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000,2px 2px #000,-2px -2px #000,2px -2px #000,-2px 2px #000}
-.say:empty{display:none}
-.say b{display:block;font:clamp(7px,2.2cqw,11px)/1.6 'Press Start 2P',monospace;margin-bottom:.4em;opacity:.9}
-.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;text-align:center;padding:6cqw;pointer-events:none;background:#0007}
-.card[hidden]{display:none}
-.card .k{font:clamp(9px,3cqw,16px) 'Press Start 2P',monospace;color:#ffd75a;text-shadow:2px 2px #000}
-.card .n{font:clamp(14px,5.4cqw,32px)/1.25 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px #6a1b9a,5px 5px #000;text-wrap:balance}
-.card.title{justify-content:flex-start;padding-top:7cqw;background:linear-gradient(#0008,#0000 55%)}
-.card.title .n{font-size:clamp(18px,7cqw,44px);color:#ffe066;text-shadow:3px 3px #b3261e,6px 6px #000}
-.load{position:absolute;inset:0;display:grid;place-items:center;font:12px 'Press Start 2P',monospace;color:#fff}
+.scene{position:relative;background:#0000aa}
+.scene svg{display:block;width:100%;height:auto;aspect-ratio:320/150;shape-rendering:crispEdges}
+.bob{animation:bob 1.2s steps(2) infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.blink{animation:blink 2.4s steps(1) infinite}@keyframes blink{90%{opacity:0}}
+.flick{animation:flick .5s steps(2) infinite}@keyframes flick{50%{opacity:.4}}
 </style>
 <div class="menubar" role="toolbar" aria-label="Game menu">
 <button id="mSave">Save</button><button id="mLoad">Restore</button><button id="mBag">Bag</button><button id="mRules">Rule Book</button><button id="mSnd">Sound: On</button>
 <span class="score" id="score">Score: 0 of 250</span>
 </div>
-<div class="stage" id="stage">
-<canvas id="cv" width="320" height="240" role="img" aria-label="Game scene"></canvas>
-<div class="card" id="card" hidden><div class="k" id="cardK"></div><div class="n" id="cardN"></div></div>
-<div class="say" id="say" aria-live="polite"></div>
-<div class="load" id="load">LOADING... <span id="pct">0%</span></div>
-</div>
+<div class="scene" id="scene"><svg viewBox="0 0 320 150" id="svg" role="img" aria-label="Game scene"></svg></div>
 
 <style>
-.panel{background:#0c0822;border-top:3px solid #6e5ac8;padding:clamp(8px,1.6vw,14px)}
-.tbox{color:#e8e4ff;font:22px/1.15 'VT323',monospace;cursor:pointer}
-.tbox:empty{display:none}
-.who{font:10px/1.4 'Press Start 2P',monospace;color:#ff8f80;margin-bottom:6px}
-.who:empty{display:none}
+.panel{background:#0000aa;padding:clamp(8px,1.6vw,14px)}
+.tbox{background:#fff;color:#000;border:6px double #0000aa;outline:3px solid #fff;padding:10px 14px 12px;font:22px/1.15 'VT323',monospace;min-height:7.2em;cursor:pointer}
+.who{font:10px/1.4 'Press Start 2P',monospace;color:#aa0000;margin-bottom:6px;min-height:14px}
 .txt{white-space:pre-wrap}
-.txt:empty{display:none}
-.choices{display:grid;gap:6px;margin-top:8px}
-.choices button,.bigbtn{display:block;width:100%;text-align:left;background:none;color:#a990ff;border:0;border-left:4px solid transparent;font:22px/1.12 'VT323',monospace;padding:6px 10px;min-height:44px;cursor:pointer}
-.choices button:hover,.choices button:focus-visible,.bigbtn:hover,.bigbtn:focus-visible{color:#ffff55;border-left-color:#ffff55;background:#ffffff0d;outline:none}
-.choices button b{color:#6e5ac8;margin-right:8px;font-weight:400}
-.choices button:hover b,.choices button:focus-visible b{color:#ffff55}
-.prompt{font:9px/1.6 'Press Start 2P',monospace;color:#6e5ac8;margin-top:2px}
-.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.namerow input{flex:1 1 180px;font:22px 'VT323',monospace;padding:6px 10px;border:3px solid #6e5ac8;min-height:44px;background:#000;color:#ffff55}
-@media(max-width:520px){.tbox{font-size:20px}.choices button{font-size:20px}}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choices button,.bigbtn{display:block;width:100%;text-align:left;background:#000080;color:#ffff55;border:3px solid;border-color:#5555ff #000040 #000040 #5555ff;font:21px/1.15 'VT323',monospace;padding:8px 12px;min-height:44px;cursor:pointer}
+.choices button:hover,.choices button:focus-visible,.bigbtn:hover,.bigbtn:focus-visible{background:#5555ff;color:#fff;outline:2px solid #ffff55}
+.choices button b{color:#55ffff;margin-right:8px;font-weight:400}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 180px;font:22px 'VT323',monospace;padding:6px 10px;border:3px inset #aaa;min-height:44px;background:#fff;color:#000}
+@media(max-width:520px){.tbox{font-size:20px;padding:8px 10px}.choices button{font-size:19px}}
 </style>
 <div class="panel">
-<div class="tbox" id="tbox"><div class="who" id="who"></div><div class="txt" id="txt"></div></div>
+<div class="tbox" id="tbox" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div></div>
 <div class="choices" id="choices"></div>
 </div>
 </div>
-<div class="badge"><span>PIT-PC 486DX/33 · VGA</span><span>POWER<i class="led"></i></span></div>
+<div class="badge"><span>PIT-PC 486DX/33</span><span>POWER<i class="led"></i></span></div>
 </div>
 
 <style>
@@ -116,18 +98,46 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 .cert .rk{font-size:26px;color:#0000aa}
 .small{font-size:17px;color:#444}
 </style>
-<p class="foot">Volunteer-made training game based on the FIRST® Youth Protection Program Guide (updated August 2026) and its appendices. Not an official FIRST product. Your team's own rules and your school's policies also apply. Official info: <a href="https://www.firstinspires.org/programs/youth-protection-program">FIRST Youth Protection Program</a>. Tip: tap the text to skip typing; keys 1–3 pick answers. Want the glorious original low-res version? <a href="classic/">Play Classic</a>.</p>
+<p class="foot">Volunteer-made training game based on the FIRST® Youth Protection Program Guide (updated August 2026) and its appendices. Not an official FIRST product. Your team's own rules and your school's policies also apply. Official info: <a href="https://www.firstinspires.org/programs/youth-protection-program">FIRST Youth Protection Program</a>. Tip: tap the text box to skip typing; keys 1–3 pick answers.</p>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="win" id="win"></div></div>
 
 <script>
 {
-/* ---------- STAGES: background + cast [sprite, x, feetY, scale, flip, floats] ---------- */
-const ST={"title":{"bg":"title","cast":[]},"shop":{"bg":"shop","cast":[["hero",110,232]]},"shop_wiz":{"bg":"shop","cast":[["hero",92,232],["observa",196,230,1,1],["interrupta",270,232]]},"shop_torque":{"bg":"shop","cast":[["hero",110,232],["torque",214,228]]},"dun":{"bg":"dungeon","cast":[["hero",96,234]]},"dun_phone":{"bg":"dungeon","cast":[["hero",96,234]],"phone":1},"dun_gifts":{"bg":"dungeon","cast":[["hero",100,234],["gifts",206,234]]},"dun_wiz":{"bg":"dungeon","cast":[["hero",92,234],["observa",196,232,1,1],["interrupta",270,234]]},"pits":{"bg":"pits","cast":[["hero",100,234]]},"pits_brax":{"bg":"pits","cast":[["hero",100,234],["braxton",206,234]]},"pits_phone":{"bg":"pits","cast":[["hero",96,234]],"phone":1},"pits_kevin":{"bg":"pits","cast":[["hero",100,234],["kevin",204,234]]},"pits_wiz":{"bg":"pits","cast":[["hero",92,234],["observa",196,232,1,1],["interrupta",270,234]]},"hall":{"bg":"hall","cast":[["hero",110,234]]},"hall_kevin":{"bg":"hall","cast":[["hero",96,234],["kevin",236,224,0.85]]},"hall_madison":{"bg":"hall","cast":[["hero",96,234],["madison",200,234]]},"hall_chad":{"bg":"hall","cast":[["hero",96,234],["chad",204,234]]},"room":{"bg":"room","cast":[["hero",160,234,1,1]]},"room_door":{"bg":"room","cast":[["hero",130,234,1,1]],"knock":1},"room_jordan":{"bg":"room","cast":[["hero",104,234],["jordan",214,234]]},"desk":{"bg":"helpdesk","cast":[["hero",70,234,0.9]]},"desk_boss":{"bg":"helpdesk","cast":[["hero",70,234,0.9],["boss",228,168,0.95,0,1]]},"desk_wiz":{"bg":"helpdesk","cast":[["hero",70,234,0.9],["observa",190,232,0.9,1],["interrupta",262,234,0.9]]}};
-const SPR=['hero','hero_neutral','hero_thinking','hero_shocked','hero_phone','hero_heroic','hero_itemget','hero_caring','torque','observa','interrupta','gifts','braxton','kevin','madison','jordan','boss','chad'];
-const BGS=['title','shop','dungeon','pits','hall','room','helpdesk'];
-/* speaker key: [label, colour] */
-const SPK={wiz:['OBSERVA & INTERRUPTA','#ffa6f2'],torque:['LORD TORQUEINGTON','#ff8f80'],discord:['TEAM DISCORD #general','#8fd3ff'],dm:['SIR GIFTS-A-LOT · DM · 11:47 PM','#ffd75a'],gifts:['SIR GIFTS-A-LOT','#ffd75a'],braxton:['BRAXTON THE UPPERCLASSMAN','#8eea8e'],chat:['TEAM GROUP CHAT','#8fd3ff'],kevin:['KEVIN','#9fc4ff'],door:['A VOICE OUTSIDE THE DOOR','#cfcfcf'],madison:['MADISON','#ffb3d1'],chad:['CHAD (JUST TURNED 18)','#fff066'],jordan:['JORDAN','#9fe0d8'],boss:['THE SECRET-KEEPER','#c9a3ff']};
+const PAL={'0':'#000','1':'#0000aa','2':'#00aa00','3':'#00aaaa','4':'#aa0000','5':'#aa00aa','6':'#aa5500','7':'#aaaaaa','8':'#555555','9':'#5555ff','a':'#55ff55','b':'#55ffff','c':'#ff5555','d':'#ff55ff','e':'#ffff55','f':'#ffffff','s':'#f2b48a','h':'#6b3a1a','k':'#c8a165','v':'#2a0838','w':'#5b1670'};
+const SP={
+hero:["....hhhh....","...hhhhhh...","...hssssh...","...s0ss0s...","...ssssss...","....sccs....","..99999999..",".s99eeee99s.",".s99999999s.",".s99999999s.","..11111111..","..111..111..","..111..111..","..111..111..","..000..000..",".0000..0000."],
+wiz:[".....dd.....","....ddde....","...dddddd...","..dddddddd..",".dddddddddd.","...ssssss...","...s0ss0s...","...ffffff...","..dffffffd..",".ddffffffdd.",".ddddffdddd.","sdddddddddds","..dddddddd..","..dddddddd..",".dddddddddd.","..00....00.."],
+adult:["....8888....","...888888...","...ssssss...","...s0ss0s...","...ssssss...","...s6666s...","..44444444..",".s44444444s.",".s44444444s.",".s44444444s.","..kkkkkkkk..","..kkk..kkk..","..kkk..kkk..","..kkk..kkk..","..000..000..",".0000..0000."],
+peer:["...cccccc...","..ccccccccc.","...hssssh...","...s0ss0s...","...ssssss...","....ssss....","..22222222..",".s22ffff22s.",".s22222222s.",".s22222222s.","..11111111..","..111..111..","..111..111..","..111..111..","..fff..fff..",".ffff..ffff."],
+boss:["....vvvv....","..vvvvvvvv..",".vvvvvvvvvv.","vvveevveevvv","vvve0vve0vvv","vvvvvvvvvvvv","vvvvfvfvfvvv","vvwvvvvvvwvv","vvvvvvvvvvvv",".vvvwvvvvvvv","v.vv.vvv.v.v","v..v..v...v."]};
+function spr(n,x,y,sc,sw,cls){const rows=SP[n];let o=`<g class="${cls||''}">`;rows.forEach((r,j)=>{let i=0;while(i<r.length){let c=r[i];if(c==='.'){i++;continue}if(sw&&sw[c])c=sw[c];let k=i+1;while(k<r.length&&r[k]!=='.'&&((sw&&sw[r[k]])||r[k])===c)k++;o+=`<rect x="${x+i*sc}" y="${y+j*sc}" width="${(k-i)*sc}" height="${sc}" fill="${PAL[c]}"/>`;i=k}});return o+'</g>'}
+const R=(x,y,w,h,c,e)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${e||''}/>`;
+const T=(x,y,s,c,t,a)=>`<text x="${x}" y="${y}" font-family="'Press Start 2P',monospace" font-size="${s}" fill="${c}" ${a||''}>${t}</text>`;
+const stars=()=>[[12,10],[40,22],[77,8],[110,30],[150,12],[190,26],[230,9],[270,20],[300,6],[60,40],[250,38]].map(p=>R(p[0],p[1],2,2,'#fff')).join('');
+const SC={
+title:()=>R(0,0,320,150,'#000040')+R(0,60,320,40,'#0000aa')+stars()+`<polygon points="0,120 60,70 110,115 170,60 240,118 320,80 320,150 0,150" fill="#00aa00"/>`+R(0,128,320,22,'#005500')+R(200,40,60,50,'#555')+R(196,34,10,10,'#555')+R(214,34,10,10,'#555')+R(232,34,10,10,'#555')+R(250,34,10,10,'#555')+R(222,62,16,28,'#000')+R(226,48,8,8,'#ffff55','class="flick"')+`<circle cx="60" cy="28" r="12" fill="#ffff55"/>`,
+shop:()=>R(0,0,320,100,'#555555')+R(14,12,130,52,'#aa5500')+Array.from({length:40},(_,i)=>R(20+(i%10)*12,18+Math.floor(i/10)*12,2,2,'#000')).join('')+R(30,24,30,4,'#aaaaaa')+R(70,22,4,22,'#aa0000')+R(96,30,24,4,'#ffff55')+R(214,12,72,44,'#0000aa')+R(248,12,4,44,'#aaaaaa')+R(214,32,72,4,'#aaaaaa')+R(226,18,2,2,'#fff')+R(268,24,2,2,'#fff')+R(150,6,58,16,'#ffff55')+T(154,17,6,'#000','TEAM 9999')+R(0,100,320,50,'#aaaaaa')+Array.from({length:8},(_,i)=>R(i*40+(i%2?0:20),100,20,50,'#9a9a9a')).join('')+R(112,80,104,6,'#aa5500')+R(116,86,6,30,'#6b3a1a')+R(206,86,6,30,'#6b3a1a')+R(132,62,44,18,'#aaaaaa')+R(130,70,48,8,'#aa0000')+T(140,77,5,'#fff','9999')+R(136,58,6,6,'#55ff55')+R(166,58,6,6,'#55ff55'),
+dungeon:()=>R(0,0,320,150,'#000')+Array.from({length:60},(_,i)=>R((i%10)*32+(Math.floor(i/10)%2?16:0),Math.floor(i/10)*17,30,15,'#222')).join('')+R(0,104,320,46,'#151515')+R(30,40,6,18,'#6b3a1a')+R(28,30,10,10,'#ff5555','class="flick"')+R(284,40,6,18,'#6b3a1a')+R(282,30,10,10,'#ffff55','class="flick"')+[[80,20],[150,10],[200,34],[120,52]].map(p=>R(p[0],p[1],18,28,'#555')+R(p[0]+2,p[1]+3,14,20,'#55ffff')+R(p[0]+12,p[1]-3,7,7,'#ff5555','class="blink"')).join(''),
+pits:()=>R(0,0,320,150,'#000055')+Array.from({length:80},(_,i)=>R((i*37)%320,6+(i*13)%34,3,3,['#ff5555','#5555ff','#ffff55','#55ff55'][i%4])).join('')+R(0,44,320,8,'#aaaaaa')+R(0,52,320,98,'#555555')+[[8,'#aa0000','2718'],[112,'#0000aa','9999'],[216,'#00aa00','1337']].map(p=>R(p[0],58,96,40,'#222')+R(p[0],58,96,12,p[1])+T(p[0]+30,67,6,'#fff',p[2])+R(p[0]+10,80,30,12,'#aaaaaa')+R(p[0]+60,76,20,16,'#ffff55')).join('')+R(0,104,320,46,'#7a7a7a'),
+hotel:()=>R(0,0,320,110,'#aa5500')+R(0,0,320,8,'#6b3a1a')+[[16,'402'],[108,'403'],[200,'404']].map(p=>R(p[0],26,52,78,'#6b3a1a')+R(p[0]+4,30,44,70,'#8b4a1a')+R(p[0]+40,64,4,4,'#ffff55')+R(p[0]+14,14,24,8,'#000')+T(p[0]+16,21,6,'#ffff55',p[1])).join('')+R(276,20,36,30,'#000040')+`<circle cx="294" cy="34" r="8" fill="#ffffaa"/>`+R(0,104,320,46,'#550000')+Array.from({length:16},(_,i)=>R(i*20+6,118+(i%2)*14,8,4,'#aa0000')).join(''),
+boss:()=>R(0,0,320,150,'#100018')+Array.from({length:30},(_,i)=>R((i*53)%320,(i*29)%90,2,2,'#5b1670')).join('')+R(0,112,320,38,'#2a0838')+R(118,86,84,28,'#6b3a1a')+R(118,82,84,6,'#aa5500')+R(128,58,64,14,'#ffff55')+T(132,68,6,'#000','HELP DESK')+R(150,74,4,8,'#555')+R(166,74,4,8,'#555')
+};
+const WHO={
+hero:()=>'',
+wiz:()=>spr('wiz',206,98,3,null,'bob')+spr('wiz',256,98,3,{d:'b',e:'f'},'bob'),
+torque:()=>spr('adult',248,98,3),
+gifts:()=>spr('adult',248,98,3,{'4':'e','8':'6'}),
+phone:()=>R(232,40,62,100,'#555')+R(236,48,54,80,'#000080')+R(240,54,46,10,'#5555ff')+R(240,70,40,10,'#55ffff')+R(240,86,44,10,'#5555ff')+R(276,34,14,14,'#ff5555','class="blink"'),
+braxton:()=>spr('peer',248,98,3),
+kevin:()=>spr('peer',248,98,3,{c:'1','2':'9'}),
+madison:()=>spr('peer',248,98,3,{c:'h','2':'d'}),
+chad:()=>spr('peer',248,98,3,{c:'4','2':'e'}),
+jordan:()=>spr('hero',248,98,3,{'9':'3',h:'0'}),
+door:()=>R(206,30,40,70,'#ffff55','class="blink" opacity=".25"'),
+boss:()=>spr('boss',214,40,8,null,'bob'),
+wizboss:()=>spr('wiz',206,98,3,null,'bob')+spr('wiz',256,98,3,{d:'b',e:'f'},'bob')
+};
 
 /* ---------- RULE BOOK (from the FIRST YPP Guide, Aug 2026) ---------- */
 const RULES={
@@ -151,140 +161,103 @@ R17:["No retaliation","Getting back at someone who reports in good faith is stri
 };
 const ITEMS={amulet:["Amulet of Two","Glows when two adults are present. Do not microwave."],scroll:["Scroll of Reporting","firstinspires.org/report · safety@firstinspires.org · (603) 206-2050. Plus: any trusted adult."],shield:["Shield of Gracious Professionalism","Deflects trash talk. Smells faintly of WD-40."],key:["Deadbolt Key of Destiny","Deadbolt. Chain. Call the desk. Whisper your room number."]};
 
-/* ---------- STORY: st=stage, s=speaker (floating text); no s = narrator in panel ---------- */
+/* ---------- STORY ---------- */
 const N={
-c1:{ch:1,st:'shop',card:['CHAPTER I','The Shop of Beginnings'],t:"It is the dawn of BUILD SEASON. You, {n}, a humble rookie, enter the hallowed shop of Team 9999, the Cheese Wizards. The air smells of aluminum shavings and destiny. Mostly aluminum shavings.",next:'w1'},
-w1:{st:'shop_wiz',s:'wiz',t:"Greetings, young one! We are Observa and Interrupta, the Twin Wizards of Youth Protection! Yes, there are TWO of us. That is kind of the whole point.",next:'w2'},
-w2:{st:'shop_wiz',s:'wiz',t:"Hear the Ancient Rule! When adults and students interact, it must be OBSERVABLE (others can see it) and INTERRUPTIBLE (another adult can walk right in). And team activities need at least TWO cleared adults! Now chant it with us!",c:[
+c1:{ch:1,sc:'shop',sp:'CHAPTER I',t:"THE SHOP OF BEGINNINGS\n\nIt is the dawn of BUILD SEASON. You, {n}, a humble rookie, enter the hallowed shop of Team 9999, the Cheese Wizards. The air smells of aluminum shavings and destiny. Mostly aluminum shavings.",next:'w1'},
+w1:{sc:'shop',who:'wiz',sp:'OBSERVA & INTERRUPTA',t:"Greetings, young one! We are Observa and Interrupta, the Twin Wizards of Youth Protection! Yes, there are TWO of us. That is kind of the whole point.",next:'w2'},
+w2:{sc:'shop',who:'wiz',sp:'OBSERVA & INTERRUPTA',t:"Hear the Ancient Rule! When adults and students interact, it must be OBSERVABLE (others can see it) and INTERRUPTIBLE (another adult can walk right in). And team activities need at least TWO cleared adults! Now... chant it with us!",c:[
  {l:"\"If they can see it and walk on in, that's the rule where we all win!\"",p:10,learn:['R1'],go:'w3'},
  {l:"\"Adults and students should meet somewhere quiet and private, for focus.\"",bad:"The Twin Wizards gasp so hard their hats fall off. Private and unobservable is the exact OPPOSITE of the rule. Interactions should happen where others can see and another adult can step in."},
  {l:"\"Can I skip this and go CAD something?\"",bad:"You may CAD later, young one. First: the Ancient Rule. It is literally lesson one."}]},
-w3:{st:'shop_wiz',s:'wiz',item:'amulet',t:"Huzzah! Take this: the AMULET OF TWO! It glows whenever two adults are present. It also glows if you microwave it. Do not microwave it.",next:'w4'},
-w4:{st:'shop_wiz',s:'wiz',t:"Next, the sacred FIRST Code of Conduct! Which of these is part of it?",c:[
+w3:{sc:'shop',who:'wiz',sp:'OBSERVA & INTERRUPTA',item:'amulet',t:"Huzzah! Take this: the AMULET OF TWO! It glows whenever two adults are present. It also glows if you microwave it. Do not microwave it.",next:'w4'},
+w4:{sc:'shop',who:'wiz',sp:'OBSERVA & INTERRUPTA',t:"Next, the sacred FIRST Code of Conduct! Which of these is part of it?",c:[
  {l:"Gracious Professionalism, no bullying or harassment, follow Youth Protection rules, and REPORT unsafe behavior.",p:10,learn:['R2'],go:'t0'},
  {l:"Win at all costs. Trash talk is a sport.",bad:"BZZZT. Gracious Professionalism, remember? No bullying, harassment, insults, or threats. Ever."},
  {l:"It only applies at competitions.",bad:"Nope! The Code of Conduct applies in season AND off season."}]},
-t0:{st:'shop',t:"Hours pass. The team packs up and heads out. As you grab your backpack, Lord Torqueington, a mentor with a truly magnificent mustache, strides over.",next:'t1'},
-t1:{st:'shop_torque',s:'torque',t:"Ah, {n}! Everyone's leaving, but why not stay and help me sort bolts in the back storage room? Just the two of us! I'll drive you home after. Very efficient!",c:[
+t0:{sc:'shop',sp:'NARRATOR',t:"Hours pass. The team packs up and heads out. As you grab your backpack, Lord Torqueington, a mentor with a truly magnificent mustache, strides over.",next:'t1'},
+t1:{sc:'shop',who:'torque',sp:'LORD TORQUEINGTON',t:"Ah, {n}! Everyone's leaving, but why don't you stay and help me sort bolts in the back storage room? Just the two of us. I'll drive you home after. Very efficient!",c:[
  {l:"\"Thanks, but I'm leaving with the group. Let's sort bolts next meeting when everyone's here!\"",p:10,learn:['R3'],go:'t2'},
  {l:"\"Sure! Just us, in the back room, after everyone's gone, then a ride. What could go wrong?\"",bad:"The Amulet of Two goes dark. Staying alone with an adult after everyone leaves, plus a private ride nobody knows about, is exactly what the rules say to avoid. Not because every mentor is a villain. These rules keep EVERYONE safe."},
  {l:"\"I'll stay, but I'll text my parent from the closet.\"",bad:"Points for creativity! But texting from a closet doesn't make it observable. The move is to not be alone with an adult in a closed-off space at all."}]},
-t2:{st:'shop_torque',s:'torque',t:"Ah! Quite right, quite right. The Rule of Two! My mistake, young squire. *twirls mustache in embarrassment*",next:'t3'},
-t3:{st:'shop_torque',t:"Even well-meaning adults slip up. Politely saying no is ALWAYS allowed. If it keeps happening, tell your parent or lead coach.",next:'c2'},
+t2:{sc:'shop',who:'torque',sp:'LORD TORQUEINGTON',t:"\"Ah! Quite right, quite right. Rule of Two! My mistake,\" he says, twirling his mustache in embarrassment.\n\nNARRATOR: Even well-meaning adults slip up. Politely saying no is ALWAYS allowed. If it keeps happening, tell your parent or lead coach.",next:'c2'},
 
-c2:{ch:2,st:'dun',card:['CHAPTER II','The Dungeon of Direct Messages'],t:"You descend into a realm lit only by the cold glow of a thousand notifications. *Ding.* *Ding.* *DING.*",next:'d1'},
-d1:{st:'dun_phone',s:'discord',t:"hey everyone!! here's my home address, my cell number, and my whole school schedule, hmu :)",c:[
+c2:{ch:2,sc:'dungeon',sp:'CHAPTER II',t:"THE DUNGEON OF DIRECT MESSAGES\n\nYou descend into a realm lit only by the cold glow of a thousand notifications. *Ding.* *Ding.* *DING.*",next:'d1'},
+d1:{sc:'dungeon',who:'phone',sp:'TEAM DISCORD #general',t:"A new member posts: \"hey everyone!! here's my home address, my cell number, and my whole school schedule, hmu :)\"",c:[
  {l:"Kindly suggest they delete it. Team channels are for team stuff, and personal info stays private.",p:10,learn:['R6'],go:'d2'},
  {l:"Post yours too. For solidarity!",bad:"Solidarity, yes. Doxxing yourself, no. Use team platforms for team purposes and keep unnecessary personal info off them."}]},
-d2:{st:'dun_phone',s:'dm',t:"hey {n}, u up? the team chat is so noisy lol. let's switch to VanishChat, where the messages disappear ;)",c:[
- {l:"Don't switch. Keep it in team channels, and tell a parent or the lead coach about the late-night DM.",p:10,learn:['R4'],go:'d3a'},
+d2:{sc:'dungeon',who:'gifts',sp:'SIR GIFTS-A-LOT (DM, 11:47 PM)',t:"hey {n}, u up? the team chat is so noisy lol. let's switch to VanishChat, where the messages disappear ;)",c:[
+ {l:"Don't switch. Keep it in team channels, and tell a parent or the lead coach about the late-night DM.",p:10,learn:['R4'],go:'d3'},
  {l:"Ooh, disappearing messages! So spy-like!",bad:"RED FLAG BINGO! Late night: check. Pulled from the group to private: check. Disappearing messages: check. Online follows the same rules as in person: adult–student messages stay where others can see them."},
  {l:"Reply 'k' and ignore it forever.",bad:"Ignoring it isn't wrong, exactly, but it doesn't stop it. A trusted adult should know, so it doesn't keep happening to you or someone else."}]},
-d3a:{st:'dun_gifts',t:"Next day, in an empty hallway, Sir Gifts-a-Lot appears with a brand-new $300 gaming headset.",next:'d3'},
-d3:{st:'dun_gifts',s:'gifts',t:"For you! You're my favorite. I'm the only one who REALLY gets you. Let's keep this between us, okay?",c:[
+d3:{sc:'dungeon',who:'gifts',sp:'SIR GIFTS-A-LOT',t:"Next day, in an empty hallway, Sir Gifts-a-Lot hands you a brand-new $300 gaming headset.\n\n\"You're my favorite. I'm the only one who REALLY gets you. Let's keep this between us, okay?\"",c:[
  {l:"Favorite + secret gift + 'only one who gets you' + 'keep it between us'... Nope. I'm telling my parent and lead coach.",p:15,learn:['R5'],go:'d4'},
  {l:"Keep the headset AND the secret. Free stuff!",serious:1,bad:"Secrecy is a KEY warning sign. Being singled out as a 'favorite', private gifts, and 'I'm the only one who gets you' are classic grooming warning signs. None of this would ever be your fault. Adults are responsible for boundaries, no matter what. Telling a trusted adult is always the right move."},
  {l:"Give it back, but keep the secret so nobody gets in trouble.",serious:1,bad:"Giving it back is good, but the secret is the problem. Secrecy is a key warning sign, and a trusted adult needs to know. It's never your fault, and you won't be the one in trouble for telling."}]},
-d4:{st:'dun_wiz',s:'wiz',t:"*POOF* SECRETS ARE FOR SURPRISE PARTIES, NOT FOR MENTORS! And hear this, hero: it is NEVER the student's fault. Keeping boundaries is the adult's job, always.",next:'d5'},
-d5:{st:'dun_wiz',s:'wiz',item:'scroll',learn:['R15'],t:"Take the SCROLL OF REPORTING! Tell a parent, lead coach, or your school. Or go straight to FIRST Youth Protection: firstinspires.org/report, safety@firstinspires.org, (603) 206-2050. No permission needed!",next:'c3'},
+d4:{sc:'dungeon',who:'wiz',sp:'OBSERVA & INTERRUPTA',t:"*POOF* The Twin Wizards appear in a cloud of glitter!\n\n\"SECRETS ARE FOR SURPRISE PARTIES, NOT FOR MENTORS! And hear this, hero: it is NEVER the student's fault. Keeping boundaries is the adult's job, always.\"",next:'d5'},
+d5:{sc:'dungeon',who:'wiz',sp:'OBSERVA & INTERRUPTA',item:'scroll',learn:['R15'],t:"Take the SCROLL OF REPORTING! Tell your parent, lead coach, or school. Or go straight to FIRST Youth Protection:\n\nfirstinspires.org/report\nsafety@firstinspires.org\n(603) 206-2050\n\nNo permission needed!",next:'c3'},
 
-c3:{ch:3,st:'pits',card:['CHAPTER III','The Pits of Peer Pressure'],t:"Air horns. Hot glue. Someone is playing the same eight seconds of a song on loop. You arrive at your pit.",next:'p1'},
-p1:{st:'pits_brax',s:'braxton',t:"Yo rookie! Time for the sacred initiation! Wear the Bucket of Shame and lick the battery cart while I film it for the team page. TRADITION, bro!",c:[
+c3:{ch:3,sc:'pits',sp:'CHAPTER III',t:"THE PITS OF PEER PRESSURE\n\nAir horns. Hot glue. Someone is playing the same eight seconds of a song on loop. You arrive at your pit.",next:'p1'},
+p1:{sc:'pits',who:'braxton',sp:'BRAXTON THE UPPERCLASSMAN',t:"Yo rookie! Time for the sacred initiation! Wear the Bucket of Shame and lick the battery cart while we film it for the team page. TRADITION, bro!",c:[
  {l:"\"Hazing is NOT amazing. I'm out, and an adult should hear about this 'tradition.'\"",p:10,learn:['R7'],go:'p2'},
  {l:"\"Fine. For tradition.\" *approaches cart*",bad:"Hazing, humiliation and pressure are peer misconduct, yes, even when it's 'tradition' and students doing it to students. Walk away and tell an adult."},
  {l:"\"Forget the cart, I'll go lick the FIELD.\"",bad:"That's... worse. Field staff are already running at you. Hazing is peer misconduct: walk away and tell an adult."}]},
-p2:{st:'pits_phone',s:'chat',t:"*buzz* Someone just posted a private photo of a classmate that was clearly never meant to be shared. People are adding laughing reactions.",c:[
+p2:{sc:'pits',who:'phone',sp:'TEAM GROUP CHAT',t:"Your phone buzzes. Someone posted a private photo of a classmate that was clearly never meant to be shared. People are adding laughing reactions.",c:[
  {l:"Don't forward it, don't react, and tell a team adult right away.",p:10,learn:['R8'],go:'p3'},
  {l:"Forward it to my other group chat.",serious:1,bad:"Sharing private or explicit images of someone is serious misconduct, online counts too, and it can have legal consequences. Don't forward it. Tell an adult so they can handle it."},
  {l:"Quietly screenshot it, just in case.",serious:1,bad:"Don't save or spread it. The right move is to tell a trusted adult right away so they can deal with it."}]},
-p3:{st:'pits_kevin',s:'kevin',t:"THAT REF IS BLIND! That was NOT a violation! I'm filing a YOUTH PROTECTION REPORT right NOW!",c:[
+p3:{sc:'pits',who:'kevin',sp:'KEVIN, YOUR DRIVE TEAM BUDDY',t:"THAT REF IS BLIND! That was NOT a violation! I'm filing a YOUTH PROTECTION REPORT right NOW!",c:[
  {l:"\"Kevin. Breathe. Ref calls aren't Youth Protection stuff. Let's ask our drive coach about the question box.\"",p:10,learn:['R9'],go:'p4'},
  {l:"\"YES! Report the ref! And post their name online!\"",bad:"Youth Protection is for youth safety, well-being, dignity and boundaries. Game calls go through the event's normal process. And roasting the ref online breaks the Code of Conduct."}]},
-p4:{st:'pits_wiz',s:'wiz',item:'shield',t:"Correct, padawan! Safety, well-being, dignity and boundaries are Youth Protection. Game gripes go through the event. Take the SHIELD OF GRACIOUS PROFESSIONALISM! It smells faintly of WD-40.",next:'c4'},
+p4:{sc:'pits',who:'wiz',sp:'OBSERVA & INTERRUPTA',item:'shield',t:"Correct, padawan! Youth Protection is for safety, well-being, dignity and boundaries. Game gripes go through the event.\n\nTake the SHIELD OF GRACIOUS PROFESSIONALISM. It deflects trash talk and smells faintly of WD-40.",next:'c4'},
 
-c4:{ch:4,st:'hall',card:['CHAPTER IV','The Hotel of Midnight Peril'],t:"Your team has traveled to the regional. Room assignments were posted in advance. Yours is Room 404. (Room Not Found. Classic.)",next:'h1'},
-h1:{st:'hall_kevin',s:'kevin',t:"HEY {n}!!! WHAT'S YOUR ROOM NUMBER??\n(A few strangers in the hallway turn to look.)",c:[
- {l:"Walk over and tell him quietly, or just show him on my phone.",p:10,learn:['R10'],go:'h2a'},
+c4:{ch:4,sc:'hotel',sp:'CHAPTER IV',t:"THE HOTEL OF MIDNIGHT PERIL\n\nYour team has traveled to the regional. Room assignments were posted in advance. Yours is Room 404. (Room Not Found. Classic.)",next:'h1'},
+h1:{sc:'hotel',who:'kevin',sp:'KEVIN, ACROSS THE LOBBY',t:"HEY {n}!!! WHAT'S YOUR ROOM NUMBER??\n\nSeveral strangers turn to look.",c:[
+ {l:"Walk over and tell him quietly, or just show him on my phone.",p:10,learn:['R10'],go:'h2'},
  {l:"\"ROOM 404! FOURTH FLOOR! I'M ALONE UNTIL SIX!\"",bad:"Never announce your room number around strangers. Walk over and tell your teammate quietly."}]},
-h2a:{st:'room',t:"11:12 PM. You're in your room with the deadbolt and chain latched. Then... *KNOCK KNOCK.*",next:'h2'},
-h2:{st:'room_door',s:'door',t:"Housekeeping! Need to check the minibar!",c:[
+h2:{sc:'hotel',who:'door',sp:'A VOICE OUTSIDE ROOM 404',t:"11:12 PM. *KNOCK KNOCK.*\n\n\"Housekeeping! Need to check the minibar!\"\n\nYour deadbolt and chain are latched.",c:[
  {l:"Keep the door shut, call the front desk to confirm, and tell a chaperone.",p:10,go:'h3'},
  {l:"Open it! Free minibar inspection!",bad:"At 11 PM? The rule: never open the door to 'staff' until you've called the front desk to confirm. Keep the deadbolt and chain on."}]},
-h3:{st:'hall_madison',s:'madison',t:"Sooo bored. Let's grab a rideshare to the boba place, just us. The chaperones won't even notice!",c:[
+h3:{sc:'hotel',who:'madison',sp:'MADISON',t:"Sooo bored. Let's grab a rideshare to the boba place, just us. The chaperones won't even notice!",c:[
  {l:"\"Nope. No rideshares alone, and we stay with the group. Let's ask a chaperone about a group boba run tomorrow.\"",p:10,learn:['R11'],go:'h4'},
  {l:"\"Boba is life. Sneak out!\"",bad:"Students can't take rideshares alone, any rideshare needs adult authorization, and you stay with your assigned group unless an adult says otherwise. The boba will still be there tomorrow."}]},
-h4:{st:'hall_chad',s:'chad',t:"Bros. I'm 18 now. That makes me a CHAPERONE. I'll be doing room checks tonight. Also I brought a vape.",c:[
+h4:{sc:'hotel',who:'chad',sp:'CHAD (JUST TURNED 18)',t:"Bros. I'm 18 now. That makes me a CHAPERONE. I'll be doing room checks tonight. Also I brought a vape.",c:[
  {l:"\"Turning 18 doesn't make you a chaperone, Chad. You're still a student on the team. And no vapes at team activities.\"",p:15,learn:['R12','R13'],go:'h5'},
  {l:"\"All hail Chaperone Chad! Pass the vape!\"",bad:"Two strikes! Student team members can't be chaperones, even at 18. And alcohol, tobacco, vaping and drugs aren't allowed at team activities."},
  {l:"\"He's 18, so the vape is fine.\"",bad:"Legal or not, vaping, tobacco, alcohol and drugs aren't allowed at team activities. And Chad is still not a chaperone."}]},
-h5:{st:'room',t:"Lights out. The chaperones (two of them, naturally) are coming by for room check.",c:[
+h5:{sc:'hotel',sp:'NARRATOR',t:"Lights out. The chaperones (two of them, naturally) are coming by for room check.",c:[
  {l:"Be in my assigned room. Phone, key and wallet on the nightstand. Emergency exits already located.",p:10,learn:['R10'],go:'h6'},
  {l:"Hide in Room 512 with another team's pit crew.",bad:"Be in your own assigned room for room check after lights out. Room assignments exist for a reason."}]},
-h6:{st:'room',item:'key',t:"The chaperones nod approvingly. You receive the DEADBOLT KEY OF DESTINY.\n\n\"Lock it, chain it, call the desk! Keep your room number hush-hush-hush!\"",next:'h7'},
-h7:{st:'room_jordan',s:'jordan',serious:1,t:"Hey... can I tell you something? I've been feeling really bad lately. Sometimes I think about hurting myself. Promise you won't tell anyone?",c:[
+h6:{sc:'hotel',sp:'NARRATOR',item:'key',t:"The chaperones nod approvingly. You receive the DEADBOLT KEY OF DESTINY.\n\n\"Lock it, chain it, call the desk! Keep your room number hush-hush-hush!\"",next:'h7'},
+h7:{sc:'hotel',who:'jordan',sp:'JORDAN, YOUR ROOMMATE',serious:1,t:"Hey... can I tell you something? I've been feeling really bad lately. Sometimes I think about hurting myself. Promise you won't tell anyone?",c:[
  {l:"\"I'm really glad you told me. I can't keep this secret, because I care about you. Let's go talk to a chaperone together, right now.\"",p:15,learn:['R14'],go:'h8'},
  {l:"\"I promise I won't tell anyone.\"",serious:1,bad:"Your friend needs support, and keeping this secret leaves them alone with it. Don't promise secrecy. Stay with them and get a trusted adult (a chaperone, coach or parent) right away. If someone is in immediate danger, call 911. In the US you can also call or text 988."},
  {l:"\"You're probably just tired. Go to sleep.\"",serious:1,bad:"Always take this seriously. Stay with your friend and get a trusted adult right away. If there's immediate danger, call 911. In the US, call or text 988 any time."}]},
-h8:{st:'room_jordan',serious:1,t:"You and Jordan find the chaperones together. They take it from there and contact Jordan's family. You did exactly the right thing.\n\n(Real life: if you or a friend ever feel this way, in the US you can call or text 988, any time.)",next:'c5'},
+h8:{sc:'hotel',who:'jordan',sp:'NARRATOR',serious:1,t:"You and Jordan find the chaperones together. They take it from there and contact Jordan's family. You did exactly the right thing.\n\n(Real life: if you or a friend ever feel this way, in the US you can call or text 988, any time.)",next:'c5'},
 
-c5:{ch:5,st:'desk_boss',card:['CHAPTER V','The Help Desk at the End of the World'],t:"Here dwells THE SECRET-KEEPER, a shadowy beast that feeds on the words \"don't tell anyone.\" It knows four Myth Attacks. Counter them all!",next:'b1'},
-b1:{st:'desk_boss',s:'boss',t:"MYTH ATTACK #1:\nYOU CAN'T REPORT WITHOUT PROOF! MWAHAHA!",c:[
+c5:{ch:5,sc:'boss',sp:'CHAPTER V',t:"THE HELP DESK AT THE END OF THE WORLD\n\nHere dwells THE SECRET-KEEPER, a shadowy beast that feeds on the words \"don't tell anyone.\" It knows four Myth Attacks. Counter them all!",next:'b1'},
+b1:{sc:'boss',who:'boss',sp:'THE SECRET-KEEPER',t:"MYTH ATTACK #1: \"YOU CAN'T REPORT WITHOUT PROOF! MWAHAHA!\"",c:[
  {l:"\"Wrong! No proof or certainty needed. When in doubt, REPORT IT OUT!\"",p:15,learn:['R16'],go:'b2'},
  {l:"\"Oh no. I'd better go investigate it myself, like a detective.\"",bad:"No proof needed, and you shouldn't investigate on your own. Report what you saw or heard and let trusted adults and FIRST Youth Protection handle it."}]},
-b2:{st:'desk_boss',s:'boss',t:"MYTH ATTACK #2:\nYOU NEED YOUR COACH'S PERMISSION TO CONTACT FIRST!",c:[
+b2:{sc:'boss',who:'boss',sp:'THE SECRET-KEEPER',t:"MYTH ATTACK #2: \"YOU NEED YOUR COACH'S PERMISSION TO CONTACT FIRST!\"",c:[
  {l:"\"Nope! Anyone can contact FIRST Youth Protection directly. No permission slip required!\"",p:15,learn:['R15'],go:'b3'},
  {l:"\"Hold on, let me fill out a permission form in triplicate.\"",bad:"Anyone, student or adult, can report directly to FIRST Youth Protection without anyone's approval."}]},
-b3:{st:'desk_boss',s:'boss',t:"MYTH ATTACK #3:\nIF YOU REPORT, THEY'LL GET BACK AT YOU! EVERYONE WILL HATE YOU!",c:[
+b3:{sc:'boss',who:'boss',sp:'THE SECRET-KEEPER',t:"MYTH ATTACK #3: \"IF YOU REPORT, THEY'LL GET BACK AT YOU! EVERYONE WILL HATE YOU!\"",c:[
  {l:"\"Retaliation against good-faith reporters is PROHIBITED, and it's a Youth Protection concern all on its own!\"",p:15,learn:['R17'],go:'b4'},
  {l:"*whimper* \"Okay, I'll stay quiet.\"",bad:"FIRST strictly prohibits retaliation against anyone who reports in good faith. You're protected."}]},
-b4:{st:'desk_boss',s:'boss',t:"FINAL ATTACK:\nIT ONLY HAPPENED ONCE! LITTLE THINGS DON'T COUNT!",c:[
+b4:{sc:'boss',who:'boss',sp:'THE SECRET-KEEPER',t:"FINAL ATTACK: \"IT ONLY HAPPENED ONCE! LITTLE THINGS DON'T COUNT!\"",c:[
  {l:"\"Little things that keep happening, or that just feel wrong, are worth reporting. Patterns matter!\"",p:15,go:'win'},
  {l:"\"True. One weird DM is basically zero weird DMs.\"",bad:"Small boundary slips can build into a pattern, and FIRST says to report when there's a pattern, when someone feels uncomfortable, or when you're just not sure."}]},
-win:{st:'desk_wiz',t:"The Secret-Keeper shrieks \"NOOOO! TRANSPARENCYYYY!\" and bursts into harmless confetti. The Twin Wizards descend, playing kazoos. You, {n}, have completed the QUEST FOR CLEARANCE!",c:[{l:"Claim my certificate!",cert:1}]}
+win:{sc:'boss',who:'wizboss',sp:'NARRATOR',t:"The Secret-Keeper shrieks \"NOOOO! TRANSPARENCYYYY!\" and bursts into harmless confetti.\n\nThe Twin Wizards descend, playing kazoos. Somewhere, a robot does a little dance. You, {n}, have completed the QUEST FOR CLEARANCE!",c:[{l:"Claim my certificate!",cert:1}]}
 };
-/* rookie pose per node (default: neutral; 'hero' = the original "no thanks" hand) */
-const POSE={w2:'thinking',w3:'itemget',w4:'thinking',t1:'hero',d1:'phone',d2:'phone',d3a:'shocked',d3:'shocked',d5:'itemget',p1:'shocked',p2:'phone',p3:'hero',p4:'itemget',h1:'shocked',h2a:'shocked',h2:'shocked',h3:'hero',h4:'hero',h6:'itemget',h7:'caring',h8:'caring',c5:'heroic',b1:'heroic',b2:'heroic',b3:'heroic',b4:'heroic',win:'heroic'};
-const poseOf=id=>{const p=POSE[id]||'neutral';return p==='hero'?'hero':'hero_'+p};
-let curPose='hero_neutral';
 const MAXP=Object.values(N).reduce((a,n)=>a+(n.c?Math.max(0,...n.c.map(c=>c.p||0)):0)+(n.item?5:0),5);
-
-/* ---------- RENDERING ---------- */
-const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
-const IMG={};let curStage='title',loaded=false;
-function loadAll(){
- const list=[...BGS.map(b=>['bg_'+b,'assets/bg_'+b+'.png']),...SPR.map(s=>[s,'assets/'+s+'.png'])];let done=0;
- return Promise.all(list.map(([k,src])=>new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>{done++;$('pct').textContent=Math.round(done/list.length*100)+'%';res()};i.src=src;IMG[k]=i})));
-}
-function drawPhone(t){
- ctx.fillStyle='#111';ctx.fillRect(220,48,84,150);ctx.fillStyle='#333';ctx.fillRect(222,50,80,146);
- ctx.fillStyle='#17213f';ctx.fillRect(226,60,72,124);
- const rows=[[230,70,52,'#5865f2'],[244,88,50,'#2f3b6b'],[230,106,46,'#5865f2'],[240,124,54,'#2f3b6b'],[230,142,58,'#ffd75a']];
- rows.forEach(([x,y,w,c])=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,12)});
- ctx.fillStyle=(Math.floor(t/400)%2)?'#ff3b3b':'#b01818';ctx.fillRect(294,44,12,12);
-}
-function draw(t){
- if(!loaded)return;const s=ST[curStage]||ST.title;
- ctx.drawImage(IMG['bg_'+s.bg],0,0,320,240);
- s.cast.forEach(([k,x,fy,sc=1,flip=0,fl=0])=>{
-  const im=IMG[k==='hero'?curPose:k];if(!im||!im.width)return;const w=Math.round(im.width*sc),h=Math.round(im.height*sc);
-  const by=fl?Math.round(Math.sin(t/500)*4):0;
-  if(!fl){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,fy-1,w*.42,4,0,0,7);ctx.fill()}
-  ctx.save();ctx.translate(Math.round(x-w/2)+(flip?w:0),fy-h+by);if(flip)ctx.scale(-1,1);ctx.drawImage(im,0,0,w,h);ctx.restore();
- });
- if(s.phone)drawPhone(t);
- if(s.knock&&Math.floor(t/300)%2){ctx.fillStyle='#ffff55';ctx.font='bold 14px monospace';ctx.fillText('!',40,120)}
-}
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let last=0;function loop(t){if(t-last>90){draw(RM?0:t);last=t}requestAnimationFrame(loop)}
 
 /* ---------- STATE / SAVE ---------- */
 let S=null,snd=true,tw=0,finish=null,ac=null;
+const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const fresh=n=>({v:2,name:n,node:'c1',ch:1,score:5,got:{name:1},items:[],rules:[],stumbles:0,t:Date.now()});
+const fresh=n=>({v:1,name:n,node:'c1',ch:1,score:5,got:{name:1},items:[],rules:[],stumbles:0,t:Date.now()});
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(s.trim()))));return o&&N[o.node]?o:null}catch(e){return null}};
-const valid=o=>o&&N[o.node];
 const roman=['','I','II','III','IV','V'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -293,26 +266,20 @@ function setScore(){$('score').textContent=`Score: ${S?S.score:0} of ${MAXP}`}
 function give(key,pts){if(S.got[key])return;S.got[key]=1;S.score+=pts;beep(true);setScore()}
 function learn(a){(a||[]).forEach(r=>{if(!S.rules.includes(r))S.rules.push(r)})}
 
-function type(el,str,done){clearInterval(tw);el.textContent='';let i=0;finish=()=>{clearInterval(tw);el.textContent=str;finish=null;done()};if(RM)return finish();tw=setInterval(()=>{i+=2;el.textContent=str.slice(0,i);if(i>=str.length)finish()},18)}
-function card(c,title){const el=$('card');if(!c){el.hidden=true;return}el.hidden=false;el.className='card'+(title?' title':'');$('cardK').textContent=c[0];$('cardN').textContent=c[1]}
+function draw(n){$('svg').innerHTML=SC[n.sc||'title']()+(n.sc==='title'?'':spr('hero',40,98,3,null,'bob'))+(n.who?WHO[n.who]():'')}
+function type(str,done){clearInterval(tw);const el=$('txt');el.textContent='';let i=0;finish=()=>{clearInterval(tw);el.textContent=str;finish=null;done()};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return finish();tw=setInterval(()=>{i+=2;el.textContent=str.slice(0,i);if(i>=str.length)finish()},16)}
 
 function go(id){
  const n=N[id];S.node=id;if(n.ch)S.ch=n.ch;
  if(n.item&&!S.items.includes(n.item)){S.items.push(n.item);give('i_'+n.item,5)}
  learn(n.learn);S.t=Date.now();ls.set('qfc_auto',S);
- curStage=n.st;curPose=poseOf(id);card(n.card);draw(performance.now());
- $('choices').innerHTML='';$('who').textContent='';$('txt').textContent='';$('say').textContent='';
- const str=n.t.replaceAll('{n}',S.name);
- if(n.s){
-  const sp=SPK[n.s],say=$('say');say.style.color=sp[1];
-  const lab=document.createElement('b');lab.textContent=sp[0];const body=document.createElement('span');say.append(lab,body);
-  type(body,str,()=>showChoices(n,id));
- }else type($('txt'),str,()=>showChoices(n,id));
+ draw(n);$('who').textContent=n.sp||'';$('choices').innerHTML='';
+ type(n.t.replaceAll('{n}',S.name),()=>showChoices(n,id));
 }
 function showChoices(n,id){
  const box=$('choices');
  if(!n.c){box.innerHTML='<button>Continue ▸</button>';box.firstChild.onclick=()=>go(n.next);box.firstChild.focus({preventScroll:true});return}
- box.innerHTML=(n.s?'<div class="prompt">What do you say?</div>':'')+n.c.map((c,i)=>`<button data-i="${i}"><b>${i+1}.</b>${esc(c.l)}</button>`).join('');
+ box.innerHTML=n.c.map((c,i)=>`<button data-i="${i}"><b>${i+1}.</b>${esc(c.l)}</button>`).join('');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(n,id,n.c[+b.dataset.i]));
 }
 function pick(n,id,c){
@@ -322,7 +289,7 @@ function pick(n,id,c){
 }
 const QUIPS=["Thank you for playing QUEST FOR CLEARANCE. Better luck next time!","You have been gently bonked by the Cosmic Rule Book.","The Twin Wizards facepalm in perfect sync.","A distant kazoo plays a sad trombone noise. Somehow."];
 function stumble(c,n){
- const calm=c.serious||n.serious;if(!calm){curPose='hero_shocked';draw(performance.now())}
+ const calm=c.serious||n.serious;
  modal(calm?"Let's pause on this one":"★ QUEST STUMBLE ★",(calm?'':`<p><i>${QUIPS[S.stumbles%QUIPS.length]}</i></p>`)+`<p>${esc(c.bad)}</p>`,[['Try again',close],['Restore',()=>{close();restoreDlg()}]],calm);
 }
 
@@ -333,18 +300,18 @@ function modal(title,html,btns,calm){
  w.querySelectorAll('[data-b]').forEach(b=>b.onclick=btns[+b.dataset.b][1]);
  $('modal').classList.add('on');(w.querySelector('[data-b]')||w).focus();
 }
-function close(){$('modal').classList.remove('on');if(S&&N[S.node])curPose=poseOf(S.node);const b=$('choices').querySelector('button');if(b)b.focus({preventScroll:true})}
+function close(){$('modal').classList.remove('on');const b=$('choices').querySelector('button');if(b)b.focus({preventScroll:true})}
 function desc(o){return o?`${esc(o.name)} · Ch. ${roman[o.ch]||'I'} · ${o.score} pts · ${new Date(o.t).toLocaleDateString()}`:'— empty floppy —'}
 function saveDlg(){
  if(!S)return modal('Nothing to save','<p>Start a quest first, brave one.</p>',[['OK',close]]);
  const rows=[1,2,3].map(i=>`<div class="slot"><span>Disk ${i}: ${desc(ls.get('qfc_'+i))}</span><button data-s="${i}">Save here</button></div>`).join('');
- modal('Save Game',`${rows}<p class="small">Saves live in this browser. To move to another device, copy your save code:</p><textarea readonly id="code">${enc(S)}</textarea>`,[['Copy code',()=>{try{navigator.clipboard.writeText(enc(S)).then(()=>$('code').select(),()=>$('code').select())}catch(e){$('code').select()}}],['Done',close]]);
+ modal('Save Game',`${rows}<p class="small">Saves live in this browser. To move to another device, copy your save code:</p><textarea readonly id="code">${enc(S)}</textarea>`,[['Copy code',()=>{navigator.clipboard.writeText(enc(S)).then(()=>{$('code').select()},()=>$('code').select())}],['Done',close]]);
  $('win').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const ok=ls.set('qfc_'+b.dataset.s,S);b.textContent=ok?'Saved!':'Blocked';b.previousElementSibling.textContent=`Disk ${b.dataset.s}: ${desc(ok?S:null)}`})
 }
 function restoreDlg(){
- const slots=['auto',1,2,3].map(i=>{const o=ls.get('qfc_'+i);return `<div class="slot"><span>${i==='auto'?'Autosave':'Disk '+i}: ${desc(valid(o)?o:null)}</span>${valid(o)?`<button data-r="${i}">Load</button>`:''}</div>`}).join('');
+ const slots=['auto',1,2,3].map(i=>{const o=ls.get('qfc_'+i);return `<div class="slot"><span>${i==='auto'?'Autosave':'Disk '+i}: ${desc(o)}</span>${o?`<button data-r="${i}">Load</button>`:''}</div>`}).join('');
  modal('Restore Game',`${slots}<p class="small">Or paste a save code:</p><textarea id="paste"></textarea>`,[['Load code',()=>{const o=dec($('paste').value);if(o)start(o);else $('paste').value='That code is corrupted. Like a floppy left in a hot car.'}],['Cancel',close]]);
- $('win').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=ls.get('qfc_'+b.dataset.r);if(valid(o))start(o)})
+ $('win').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=ls.get('qfc_'+b.dataset.r);if(o&&N[o.node])start(o)})
 }
 function start(o){S=o;close();setScore();go(S.node)}
 function bagDlg(){
@@ -364,11 +331,10 @@ function cert(){
 
 /* ---------- TITLE ---------- */
 function title(){
- clearInterval(tw);finish=null;curStage='title';card(['SIERRA-ISH ENTERTAINMENT PRESENTS','QUEST FOR CLEARANCE'],1);draw(performance.now());
- $('say').textContent='';$('who').textContent='The Legend of the Rule of Two';
- $('txt').textContent="Five chapters. Seventeen sacred rules. One extremely cheesy hero: YOU.";
+ clearInterval(tw);draw({sc:'title'});$('who').textContent='SIERRA-ISH ENTERTAINMENT PRESENTS';
+ $('txt').textContent="QUEST FOR CLEARANCE\nThe Legend of the Rule of Two\n\nFive chapters. Seventeen sacred rules. One extremely cheesy hero: YOU.";
  const auto=ls.get('qfc_auto');
- $('choices').innerHTML=`<div class="namerow"><input id="nm" maxlength="16" placeholder="Enter thy name, hero" aria-label="Hero name"><button class="bigbtn" id="new" style="width:auto;color:#ffff55">New Quest ▸</button></div>${valid(auto)?`<button id="cont">Continue: ${esc(auto.name)}, Chapter ${roman[auto.ch]}</button>`:''}<button id="rest">Restore a saved game</button>`;
+ $('choices').innerHTML=`<div class="namerow"><input id="nm" maxlength="16" placeholder="Enter thy name, hero" aria-label="Hero name"><button class="bigbtn" id="new" style="width:auto">New Quest ▸</button></div>${auto&&N[auto.node]?`<button id="cont">Continue: ${esc(auto.name)}, Chapter ${roman[auto.ch]}</button>`:''}<button id="rest">Restore a saved game</button>`;
  $('new').onclick=()=>{const n=($('nm').value||'').trim()||'Rookie';S=fresh(n);beep(true);setScore();go('c1')};
  $('nm').onkeydown=e=>{if(e.key==='Enter')$('new').click()};
  if($('cont'))$('cont').onclick=()=>start(auto);
@@ -376,7 +342,6 @@ function title(){
 }
 
 $('tbox').onclick=()=>{if(finish)finish()};
-$('stage').onclick=()=>{if(finish)finish()};
 $('mSave').onclick=saveDlg;$('mLoad').onclick=restoreDlg;$('mBag').onclick=bagDlg;$('mRules').onclick=rulesDlg;
 $('mSnd').onclick=()=>{snd=!snd;$('mSnd').textContent='Sound: '+(snd?'On':'Off')};
 $('modal').onclick=e=>{if(e.target.id==='modal')close()};
@@ -388,7 +353,6 @@ document.addEventListener('keydown',e=>{
  if(k>=1&&k<=bs.length)bs[k-1].click();
 });
 title();
-loadAll().then(()=>{loaded=true;$('load').remove();requestAnimationFrame(loop)});
 }
 </script>
 </body>

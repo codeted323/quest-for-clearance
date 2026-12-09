@@ -20,6 +20,6 @@
 "room_door":{"bg":"room","cast":[["hero",130,234,1,1]],"knock":1},
 "room_jordan":{"bg":"room","cast":[["hero",104,234],["jordan",214,234]]},
 "desk":{"bg":"helpdesk","cast":[["hero",70,234,0.9]]},
-"desk_boss":{"bg":"helpdesk","cast":[["hero",70,234,0.9],["boss",226,150,0.95,0,1]]},
+"desk_boss":{"bg":"helpdesk","cast":[["hero",70,234,0.9],["boss",258,196,0.82,0,1]]},
 "desk_wiz":{"bg":"helpdesk","cast":[["hero",70,234,0.9],["observa",190,232,0.9,1],["interrupta",262,234,0.9]]}
 }

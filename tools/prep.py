@@ -18,9 +18,9 @@ BG = {'shop': 'bg_shop', 'title': 'bg_title', 'dungeon': 'bg_dungeon', 'pits': '
 # name: (target height in game px, mirror so the character faces left)
 SPRITES = {'torque': (158, 0), 'observa': (128, 0), 'interrupta': (150, 0), 'gifts': (152, 0),
            'braxton': (146, 1), 'kevin': (136, 1), 'madison': (130, 0), 'jordan': (134, 0),
-           'chad': (150, 0)}
+           'chad': (150, 0), 'boss': (150, 0)}
 # all rookie poses share one scale (set by the neutral pose) so he stays the same size
-HERO = ['neutral', 'thinking', 'shocked', 'phone', 'heroic', 'itemget', 'caring']
+HERO = ['nothanks', 'neutral', 'thinking', 'shocked', 'phone', 'heroic', 'itemget', 'caring']
 HERO_H = 136
 
 
@@ -56,5 +56,7 @@ for n, (th, mir) in SPRITES.items():
 base = key(f'{SRC}/hero_neutral.png')
 k = HERO_H / base.height
 for p in HERO:
-    scale(key(f'{SRC}/hero_{p}.png'), k).save(f'{OUT}/hero_{p}.png', optimize=True)
+    # the original "no thanks" pose is the game's default rookie sprite, hero.png
+    name = 'hero' if p == 'nothanks' else f'hero_{p}'
+    scale(key(f'{SRC}/hero_{p}.png'), k).save(f'{OUT}/{name}.png', optimize=True)
 print('done')

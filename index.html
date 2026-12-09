@@ -60,6 +60,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 <button id="mSave">Save</button><button id="mLoad">Restore</button><button id="mBag">Bag</button><button id="mRules">Rule Book</button><button id="mSnd">Sound: On</button>
 <span class="score" id="score">Score: 0 of 250</span>
 </div>
+<div class="screenbox" id="screenbox">
 <div class="stage" id="stage">
 <canvas id="cv" width="320" height="240" role="img" aria-label="Game scene"></canvas>
 <div class="card" id="card" hidden><div class="k" id="cardK"></div><div class="n" id="cardN"></div></div>
@@ -68,7 +69,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 </div>
 
 <style>
-.panel{background:#0c0822;border-top:3px solid #6e5ac8;padding:clamp(8px,1.6vw,14px)}
+.screenbox{position:relative;container-type:inline-size}
+.panel{background:#0c0822;border-top:3px solid #6e5ac8;padding:clamp(8px,1.6vw,14px);height:340px;overflow-y:auto;overscroll-behavior:contain}
 .tbox{color:#e8e4ff;font:22px/1.15 'VT323',monospace;cursor:pointer}
 .tbox:empty{display:none}
 .who{font:10px/1.4 'Press Start 2P',monospace;color:#ff8f80;margin-bottom:6px}
@@ -83,11 +85,29 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 .prompt{font:9px/1.6 'Press Start 2P',monospace;color:#6e5ac8;margin-top:2px}
 .namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .namerow input{flex:1 1 180px;font:22px 'VT323',monospace;padding:6px 10px;border:3px solid #6e5ac8;min-height:44px;background:#000;color:#ffff55}
-@media(max-width:520px){.tbox{font-size:20px}.choices button{font-size:20px}}
+@media(max-width:520px){.tbox{font-size:19px}.choices button{font-size:19px}}
+/* Sierra mode: computers and phones held sideways. Everything lives inside one 4:3 screen;
+   narration and choices pop up in a message window over the scene. */
+@media (orientation:landscape) and (min-width:560px){
+ .screenbox{width:min(100%,calc((100svh - 60px)*4/3));margin:0 auto;aspect-ratio:4/3}
+ .stage{position:absolute;inset:0;aspect-ratio:auto}
+ .panel{position:absolute;left:5%;right:5%;bottom:3.5%;height:auto;max-height:60%;background:#fff;color:#000;border:1.1cqw double #0000aa;outline:.5cqw solid #fff;padding:1.6cqw 2.4cqw;box-shadow:0 0 0 .5cqw #000}
+ .tbox{color:#000;font-size:clamp(14px,2.6cqw,24px)}
+ .who{color:#aa0000;font-size:clamp(7px,1.4cqw,11px)}
+ .choices{gap:.3cqw;margin-top:.6cqw}
+ .choices button,.bigbtn{color:#0000aa;font-size:clamp(14px,2.5cqw,23px);padding:.4cqw 1.2cqw;min-height:0;border-left:0}
+ .choices button b{color:#0000aa}
+ .choices button:hover,.choices button:focus-visible,.bigbtn:hover,.bigbtn:focus-visible{background:#0000aa;color:#fff;border-left:0;outline:none}
+ .choices button:hover b,.choices button:focus-visible b{color:#ffff55}
+ .prompt{color:#555;font-size:clamp(7px,1.3cqw,10px)}
+ .namerow input{font-size:clamp(15px,2.9cqw,24px);min-height:0;padding:.4cqw 1cqw;border-color:#0000aa}
+ .card{justify-content:flex-start;padding-top:9cqw;background:linear-gradient(#0008,#0000 60%)}
+}
 </style>
 <div class="panel">
 <div class="tbox" id="tbox"><div class="who" id="who"></div><div class="txt" id="txt"></div></div>
 <div class="choices" id="choices"></div>
+</div>
 </div>
 </div>
 <div class="badge"><span>PIT-PC 486DX/33 · VGA</span><span>POWER<i class="led"></i></span></div>
@@ -118,7 +138,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 .cert .rk{font-size:26px;color:#0000aa}
 .small{font-size:17px;color:#444}
 </style>
-<div class="tips"><p><b>Tip:</b> tap the text to skip typing. Keys 1–3 pick answers.</p><p>Want the glorious original low-res version? <a class="classic" href="https://codeted323.github.io/quest-for-clearance/classic/">Play Classic ▸</a></p></div>
+<div class="tips"><p><b>Tip:</b> keys 1–3 pick answers. On a phone, turn it sideways for the full-screen Sierra-style look.</p><p>Want the glorious original low-res version? <a class="classic" href="https://codeted323.github.io/quest-for-clearance/classic/">Play Classic ▸</a></p></div>
 <p class="foot">Volunteer-made training game based on the FIRST® Youth Protection Program Guide (updated August 2026) and its appendices. Not an official FIRST product. Your team's own rules and your school's policies also apply. Official info: <a href="https://www.firstinspires.org/programs/youth-protection-program">FIRST Youth Protection Program</a>.</p>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="win" id="win"></div></div>
@@ -169,8 +189,8 @@ w4:{st:'shop_wiz',s:'wiz',t:"Next, the sacred FIRST Code of Conduct! Which of th
  {l:"It only applies at competitions.",bad:"Nope! The Code of Conduct applies in season AND off season."}]},
 t0:{st:'shop',t:"Hours pass. The team packs up and heads out. As you grab your backpack, Lord Torqueington, a mentor with a truly magnificent mustache, strides over.",next:'t1'},
 t1:{st:'shop_torque',s:'torque',t:"Ah, {n}! Everyone's leaving, but why not stay and help me sort bolts in the back storage room? Just the two of us! I'll drive you home after. Very efficient!",c:[
- {l:"\"Thanks, but I'm leaving with the group. Let's sort bolts next meeting when everyone's here!\"",p:10,learn:['R3'],go:'t2'},
- {l:"\"Sure! Just us, in the back room, after everyone's gone, then a ride. What could go wrong?\"",bad:"The Amulet of Two goes dark. Staying alone with an adult after everyone leaves, plus a private ride nobody knows about, is exactly what the rules say to avoid. Not because every mentor is a villain. These rules keep EVERYONE safe."},
+ {l:"\"Thanks, but I'm leaving with the group. Let's sort them next meeting!\"",p:10,learn:['R3'],go:'t2'},
+ {l:"\"Sure! Just us in the back room, then a ride home. What could go wrong?\"",bad:"The Amulet of Two goes dark. Staying alone with an adult after everyone leaves, plus a private ride nobody knows about, is exactly what the rules say to avoid. Not because every mentor is a villain. These rules keep EVERYONE safe."},
  {l:"\"I'll stay, but I'll text my parent from the closet.\"",bad:"Points for creativity! But texting from a closet doesn't make it observable. The move is to not be alone with an adult in a closed-off space at all."}]},
 t2:{st:'shop_torque',s:'torque',t:"Ah! Quite right, quite right. The Rule of Two! My mistake, young squire. *twirls mustache in embarrassment*",next:'t3'},
 t3:{st:'shop_torque',t:"Even well-meaning adults slip up. Politely saying no is ALWAYS allowed. If it keeps happening, tell your parent or lead coach.",next:'c2'},
@@ -296,7 +316,7 @@ function setScore(){$('score').textContent=`Score: ${S?S.score:0} of ${MAXP}`}
 function give(key,pts){if(S.got[key])return;S.got[key]=1;S.score+=pts;beep(true);setScore()}
 function learn(a){(a||[]).forEach(r=>{if(!S.rules.includes(r))S.rules.push(r)})}
 
-function type(el,str,done){clearInterval(tw);el.textContent='';let i=0;finish=()=>{clearInterval(tw);el.textContent=str;finish=null;done()};if(RM)return finish();tw=setInterval(()=>{i+=2;el.textContent=str.slice(0,i);if(i>=str.length)finish()},18)}
+function type(el,str,done){el.textContent=str;finish=null;done()}
 function card(c,title){const el=$('card');if(!c){el.hidden=true;return}el.hidden=false;el.className='card'+(title?' title':'');$('cardK').textContent=c[0];$('cardN').textContent=c[1]}
 
 function go(id){

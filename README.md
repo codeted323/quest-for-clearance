@@ -21,6 +21,8 @@ You play a rookie on Team 9999, the Cheese Wizards, across five chapters:
 | IV. The Hotel of Midnight Peril | Team travel | Hotel safety, rideshares, staying with the group, students can't chaperone (even at 18), no substances, a friend in crisis |
 | V. The Help Desk at the End of the World | Boss fight | No proof needed, no permission needed, no retaliation, patterns matter |
 
+On a computer or a phone held sideways, the game runs Sierra-style: everything stays inside one 4:3 screen, and narration and choices pop up in a message window over the scene. On a phone held upright, the choices sit in a fixed panel under the scene so they're easy to read and tap. Text appears all at once, like the originals.
+
 Players pick dialogue choices, earn points (out of 250), collect items, unlock a 17-entry **Rule Book**, and finish with a printable-looking certificate. Wrong answers get a goofy "Quest Stumble" screen. The serious moments (grooming warning signs, private images, a friend talking about self-harm) intentionally drop the jokes and give calm, accurate guidance instead.
 
 ## Saving progress
